@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Cleaner Web",
+  "name": "Web Cleaner",
   "version": "1.0.0",
   "description": "A lightweight YouTube ad blocker and URL cleaner.",
 
@@ -32,7 +32,7 @@
 
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Cleaner Web"
+    "default_title": "Web Cleaner"
   },
 
   "declarative_net_request": {
