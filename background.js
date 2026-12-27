@@ -1,52 +1,60 @@
-chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-    if (!changeInfo.url) return;
+const TRACKING_PARAMETERS = [
+  "si",
+  "feature",
+  "pp",
+  "ab_channel",
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_content",
+  "utm_term"
+];
 
-    const url = changeInfo.url;
+function cleanYouTubeUrl(rawUrl) {
+  try {
+    const url = new URL(rawUrl);
 
-    if (url.includes('youtube.com')) {
-        const cleanUrl = removeTrackingParams(url);
-        if (cleanUrl !== url) chrome.tabs.update(tabId, { url: cleanUrl });
-        return;
+    if (
+      !url.hostname.endsWith("youtube.com") &&
+      !url.hostname.endsWith("youtu.be")
+    ) {
+      return null;
     }
 
-    if (url.includes('youtu.be')) {
-    const ytbe = goToYouTube(url);
-    if (ytbe !== url) {
-        chrome.tabs.update(tabId, { url: ytbe });
+    let changed = false;
+
+    for (const parameter of TRACKING_PARAMETERS) {
+      if (url.searchParams.has(parameter)) {
+        url.searchParams.delete(parameter);
+        changed = true;
+      }
     }
-    return;
+
+    for (const parameter of [...url.searchParams.keys()]) {
+      if (parameter.startsWith("utm_")) {
+        url.searchParams.delete(parameter);
+        changed = true;
+      }
     }
+
+    if (changed) {
+      return url.toString();
+    }
+
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+chrome.webNavigation.onBeforeNavigate.addListener((details) => {
+  if (details.frameId !== 0) return;
+
+  const cleanedUrl = cleanYouTubeUrl(details.url);
+
+  if (cleanedUrl && cleanedUrl !== details.url) {
+    chrome.tabs.update(details.tabId, {
+      url: cleanedUrl
+    });
+  }
 });
-
-function goToYouTube(input) {
-    const url = new URL(input);
-
-    const videoId = url.pathname.slice(1);
-    if (!videoId) return input;
-
-    const clean = new URL("https://www.youtube.com/watch");
-    clean.searchParams.set("v", videoId);
-
-    for (const key of url.searchParams.keys()) {
-        if (key.startsWith("utm_") || ["si", "feature", "is"].includes(key)) {
-            continue;
-        }
-        clean.searchParams.set(key, url.searchParams.get(key));
-    }
-
-    return clean.toString();
-}
-
-function removeTrackingParams(input) {
-    const url = new URL(input);
-
-    const trackers = ["si", "feature", "is"];
-
-    for (const key of [...url.searchParams.keys()]) {
-        if (key.startsWith("utm_") || trackers.includes(key)) {
-            url.searchParams.delete(key);
-        }
-    }
-
-    return url.toString();
-}
