@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web Cleaner</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Web Cleaner</h1>
+      <p>YouTube protection</p>
+    </header>
+
+    <section class="status">
+      <span class="status-dot"></span>
+      <span id="status">Protection enabled</span>
+    </section>
+
+    <section class="settings">
+      <div class="setting">
+        <div>
+          <h2>Ad blocking</h2>
+          <p>Block known advertising requests</p>
+        </div>
+        <input type="checkbox" id="adBlocking" checked>
+      </div>
+
+      <div class="setting">
+        <div>
+          <h2>URL cleaning</h2>
+          <p>Remove YouTube tracking parameters</p>
+        </div>
+        <input type="checkbox" id="urlCleaning" checked>
+      </div>
+
+      <div class="setting">
+        <div>
+          <h2>Page cleaning</h2>
+          <p>Hide sponsored placements</p>
+        </div>
+        <input type="checkbox" id="pageCleaning" checked>
+      </div>
+    </section>
+
+    <footer>
+      <span>Web Cleaner 1.0.2</span>
+      <span>Open source</span>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
